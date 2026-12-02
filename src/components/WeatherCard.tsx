@@ -6,8 +6,16 @@ interface WeatherCardProps {
   data: WeatherData;
 }
 
+/** Converte "2026-12-01" em "ter. 01/12" sem deslocamento de fuso */
+function formatForecastDay(isoDate: string): string {
+  const weekday = new Date(`${isoDate}T12:00:00`).toLocaleDateString("pt-BR", {
+    weekday: "short",
+  });
+  return `${weekday} ${isoDate.slice(8, 10)}/${isoDate.slice(5, 7)}`;
+}
+
 export function WeatherCard({ data }: WeatherCardProps) {
-  const { location, current } = data;
+  const { location, current, daily } = data;
   const description = getWmoDescription(current.weather_code);
 
   return (
@@ -48,6 +56,29 @@ export function WeatherCard({ data }: WeatherCardProps) {
           {current.relative_humidity_2m}%
         </p>
       </div>
+
+      <section
+        className="mt-6 border-t border-gray-200 pt-4"
+        aria-label={`Previsão de 7 dias para ${location.name}`}
+      >
+        <ol className="space-y-2 text-sm text-gray-700">
+          {daily.time.map((day, index) => (
+            <li key={day} className="flex items-center justify-between">
+              <span className="w-24 font-medium">{formatForecastDay(day)}</span>
+              <span
+                role="img"
+                aria-label={getWmoDescription(daily.weather_code[index])}
+              >
+                {getWmoEmoji(daily.weather_code[index])}
+              </span>
+              <span className="text-gray-600">
+                Máx {formatTemperature(daily.temperature_2m_max[index], "C")} ·
+                Mín {formatTemperature(daily.temperature_2m_min[index], "C")}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
     </section>
   );
 }

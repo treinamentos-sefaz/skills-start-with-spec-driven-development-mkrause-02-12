@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { WeatherData } from "../types/weather";
 import { WeatherCard } from "./WeatherCard";
@@ -46,5 +46,45 @@ describe("WeatherCard", () => {
     expect(card).toHaveTextContent("Principalmente limpo");
     expect(card).toHaveTextContent("Vento: 10 km/h");
     expect(card).toHaveTextContent("Umidade: 62%");
+  });
+
+  it("CA5.1: apresenta exatamente sete dias na região de previsão", () => {
+    render(<WeatherCard data={weather} />);
+
+    const region = screen.getByRole("region", {
+      name: "Previsão de 7 dias para São Paulo",
+    });
+    expect(within(region).getAllByRole("listitem")).toHaveLength(7);
+  });
+
+  it("CA5.2: associa máxima e mínima ao mesmo dia", () => {
+    render(<WeatherCard data={weather} />);
+
+    const region = screen.getByRole("region", {
+      name: "Previsão de 7 dias para São Paulo",
+    });
+    const days = within(region).getAllByRole("listitem");
+    expect(days[0]).toHaveTextContent("Máx 30°C");
+    expect(days[0]).toHaveTextContent("Mín 20°C");
+    expect(days[6]).toHaveTextContent("Máx 24°C");
+    expect(days[6]).toHaveTextContent("Mín 14°C");
+  });
+
+  it("CA5.3: apresenta a condição WMO de cada dia", () => {
+    render(<WeatherCard data={weather} />);
+
+    const region = screen.getByRole("region", {
+      name: "Previsão de 7 dias para São Paulo",
+    });
+    const days = within(region).getAllByRole("listitem");
+    expect(
+      within(days[0]).getByRole("img", { name: "Céu limpo" }),
+    ).toBeInTheDocument();
+    expect(
+      within(days[4]).getByRole("img", { name: "Chuva fraca" }),
+    ).toBeInTheDocument();
+    expect(
+      within(days[6]).getByRole("img", { name: "Tempestade" }),
+    ).toBeInTheDocument();
   });
 });
