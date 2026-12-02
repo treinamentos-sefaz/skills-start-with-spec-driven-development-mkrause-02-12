@@ -13,7 +13,7 @@
 
 - `pnpm lint` e `pnpm build` terminaram com código 0.
 - `pnpm test`: 6 arquivos e 26 testes Vitest aprovados.
-- `pnpm test:e2e`: 5 cenários Playwright falharam com `libnspr4.so: cannot open shared object file` ao iniciar o Chromium. Nenhum cenário chegou à página. O cenário F5 (CA5.1–CA5.3) não foi executado.
+- `pnpm test:e2e`: 5 cenários Playwright falharam ao iniciar o Chromium, antes de abrir a página. Primeiro por `libnspr4.so` ausente; após instalar `libnss3` e `libnspr4`, por `libatk-1.0.so.0` ausente. `ldd` lista 11 bibliotecas sem resolução. O cenário F5 (CA5.1–CA5.3) não foi executado.
 
 ## Critérios afetados
 
@@ -30,4 +30,4 @@ Vermelho de ambiente, sem mudança de contrato. A hipótese e a decisão mínima
 
 ## Resultado da revalidação
 
-Após o registro, `pnpm lint`, `pnpm build` e `pnpm test` permanecem verdes. `pnpm test:e2e` continua vermelho pelo mesmo bloqueio de `libnspr4`, o que indica que o loop não pode ser fechado como verde completo neste ambiente.
+Após o registro, `pnpm lint`, `pnpm build` e `pnpm test` permanecem verdes. `pnpm test:e2e` continua vermelho pelo bloqueio de bibliotecas do Chromium (`libatk` e outras), o que indica que o loop não pode ser fechado como verde completo neste ambiente. O Step 8 permanece aberto até o E2E rodar com sucesso em um ambiente com as dependências disponíveis.

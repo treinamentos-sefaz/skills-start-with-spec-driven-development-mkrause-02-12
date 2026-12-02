@@ -95,11 +95,15 @@ E2E para detectar regressão do clima atual.
 
 ## Iteração por feedback
 
-- **Comando e sintoma**: `pnpm test:e2e` falha nos 5 cenários com
-  `libnspr4.so: cannot open shared object file`, antes de abrir a página.
+- **Comando e sintoma**: `pnpm test:e2e` falha nos 5 cenários antes de abrir a
+  página. Primeiro com `libnspr4.so` ausente; após instalar `libnss3` e
+  `libnspr4`, com `libatk-1.0.so.0` ausente.
 - **Hipótese**: ausência de bibliotecas do sistema exigidas pelo Chromium do
-  Playwright (`libnspr4`, `libnss3`) no devcontainer. A mirror do Debian
-  retorna 404 para a versão atual de `libnss3` no repositório de segurança.
+  Playwright no devcontainer. `ldd` mostra 11 bibliotecas sem resolução
+  (`libatk`, `libatk-bridge`, `libdbus`, `libXcomposite`, `libXdamage`,
+  `libXfixes`, `libXrandr`, `libgbm`, `libxkbcommon`, `libasound`, `libatspi`).
+  A mirror `deb.debian.org/debian-security` retorna 404 para vários pacotes,
+  mesmo após `apt-get update`.
 - **Decisão mínima**: nenhuma mudança em spec, plano ou tasks. O bloqueio é de
   ambiente e não altera contrato, critérios de aceite nem arquitetura. O cenário
   E2E de CA5.1–CA5.3 permanece como está.
@@ -107,5 +111,5 @@ E2E para detectar regressão do clima atual.
   `libnss3` ou rebuild do devcontainer) depende de decisão do usuário e fica fora
   do escopo do delta F5.
 - **Revalidação esperada**: `pnpm lint`, `pnpm build` e `pnpm test` verdes; o
-  E2E só poderá ser considerado verde após o ambiente ter `libnspr4` e
-  `libnss3`.
+  E2E só poderá ser considerado verde após o devcontainer ser reconstruído (ou
+  o E2E rodar em CI) com as bibliotecas do Chromium disponíveis.
