@@ -10,22 +10,36 @@ const location = {
   admin1: "São Paulo",
 };
 
+const forecast = {
+  current: {
+    temperature_2m: 24,
+    apparent_temperature: 25,
+    weather_code: 1,
+    wind_speed_10m: 10,
+    relative_humidity_2m: 62,
+  },
+  daily: {
+    time: [
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-05",
+      "2026-12-06",
+      "2026-12-07",
+    ],
+    temperature_2m_max: [30, 29, 28, 27, 26, 25, 24],
+    temperature_2m_min: [20, 19, 18, 17, 16, 15, 14],
+    weather_code: [0, 1, 2, 3, 61, 80, 95],
+  },
+};
+
 test.beforeEach(async ({ page }) => {
   await page.route("**/v1/search?**", (route) =>
     route.fulfill({ json: { results: [location] } }),
   );
   await page.route("**/v1/forecast?**", (route) =>
-    route.fulfill({
-      json: {
-        current: {
-          temperature_2m: 24,
-          apparent_temperature: 25,
-          weather_code: 1,
-          wind_speed_10m: 10,
-          relative_humidity_2m: 62,
-        },
-      },
-    }),
+    route.fulfill({ json: forecast }),
   );
   await page.goto("/");
 });
@@ -51,6 +65,35 @@ test("baseline: busca uma cidade e apresenta o clima atual", async ({
   await expect(card).toContainText("Principalmente limpo");
   await expect(card).toContainText("Vento: 10 km/h");
   await expect(card).toContainText("Umidade: 62%");
+});
+
+test("CA5.1-CA5.3: apresenta sete dias com máxima, mínima e condição WMO", async ({
+  page,
+}) => {
+  await searchAndSelectCity(page);
+
+  const days = page
+    .getByRole("region", { name: "Previsão de 7 dias para São Paulo" })
+    .getByRole("listitem");
+  await expect(days).toHaveCount(7);
+
+  await expect(days.nth(0)).toContainText("Máx 30°C");
+  await expect(days.nth(0)).toContainText("Mín 20°C");
+  await expect(
+    days.nth(0).getByRole("img", { name: "Céu limpo" }),
+  ).toBeVisible();
+
+  await expect(days.nth(4)).toContainText("Máx 26°C");
+  await expect(days.nth(4)).toContainText("Mín 16°C");
+  await expect(
+    days.nth(4).getByRole("img", { name: "Chuva fraca" }),
+  ).toBeVisible();
+
+  await expect(days.nth(6)).toContainText("Máx 24°C");
+  await expect(days.nth(6)).toContainText("Mín 14°C");
+  await expect(
+    days.nth(6).getByRole("img", { name: "Tempestade" }),
+  ).toBeVisible();
 });
 
 test("CA1.4: apresenta erro quando a busca de cidades falha", async ({
@@ -79,17 +122,7 @@ test("CA2.5: apresenta loading enquanto consulta o clima", async ({ page }) => {
   });
   await page.route("**/v1/forecast?**", async (route) => {
     await forecastRelease;
-    await route.fulfill({
-      json: {
-        current: {
-          temperature_2m: 24,
-          apparent_temperature: 25,
-          weather_code: 1,
-          wind_speed_10m: 10,
-          relative_humidity_2m: 62,
-        },
-      },
-    });
+    await route.fulfill({ json: forecast });
   });
 
   const selection = searchAndSelectCity(page);
