@@ -92,3 +92,20 @@ representam o mesmo dia.
 
 A cobertura de F2 permanece nos testes existentes de serviço, componente e
 E2E para detectar regressão do clima atual.
+
+## Iteração por feedback
+
+- **Comando e sintoma**: `pnpm test:e2e` falha nos 5 cenários com
+  `libnspr4.so: cannot open shared object file`, antes de abrir a página.
+- **Hipótese**: ausência de bibliotecas do sistema exigidas pelo Chromium do
+  Playwright (`libnspr4`, `libnss3`) no devcontainer. A mirror do Debian
+  retorna 404 para a versão atual de `libnss3` no repositório de segurança.
+- **Decisão mínima**: nenhuma mudança em spec, plano ou tasks. O bloqueio é de
+  ambiente e não altera contrato, critérios de aceite nem arquitetura. O cenário
+  E2E de CA5.1–CA5.3 permanece como está.
+- **Artefatos derivados**: nenhum. A correção de ambiente (instalação fixada de
+  `libnss3` ou rebuild do devcontainer) depende de decisão do usuário e fica fora
+  do escopo do delta F5.
+- **Revalidação esperada**: `pnpm lint`, `pnpm build` e `pnpm test` verdes; o
+  E2E só poderá ser considerado verde após o ambiente ter `libnspr4` e
+  `libnss3`.
